@@ -4,14 +4,14 @@ import tailwindcss from '@tailwindcss/vite';
 import electron from 'vite-plugin-electron/simple';
 
 /** Strict Content-Security-Policy injected into production builds only (Vite dev needs inline scripts). */
-function cspPlugin(): Plugin {
+function cspPlugin(isWeb: boolean): Plugin {
   const csp = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: pomo-media:",
-    "media-src 'self' blob: pomo-media:",
-    "connect-src 'self' pomo-media:",
+    isWeb ? "img-src 'self' data: blob:" : "img-src 'self' data: blob: pomo-media:",
+    isWeb ? "media-src 'self' blob:" : "media-src 'self' blob: pomo-media:",
+    isWeb ? "connect-src 'self'" : "connect-src 'self' pomo-media:",
     "font-src 'self' data:",
     "object-src 'none'",
     "base-uri 'none'",
@@ -26,27 +26,34 @@ function cspPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  base: './',
-  plugins: [
-    react(),
-    tailwindcss(),
-    cspPlugin(),
-    electron({
-      main: {
-        entry: 'electron/main.ts',
-        onstart({ startup }) {
-          // Keep the Chromium sandbox enabled in development too.
-          startup(['.']);
-        },
-      },
-      preload: {
-        input: 'electron/preload.ts',
-      },
-    }),
-  ],
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-  },
+export default defineConfig(({ mode }) => {
+  const isWeb = mode === 'web';
+  return {
+    base: './',
+    plugins: [
+      react(),
+      tailwindcss(),
+      cspPlugin(isWeb),
+      ...(isWeb
+        ? []
+        : [
+            electron({
+              main: {
+                entry: 'electron/main.ts',
+                onstart({ startup }) {
+                  // Keep the Chromium sandbox enabled in development too.
+                  startup(['.']);
+                },
+              },
+              preload: {
+                input: 'electron/preload.ts',
+              },
+            }),
+          ]),
+    ],
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+    },
+  };
 });

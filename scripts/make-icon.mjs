@@ -133,6 +133,11 @@ function buildIco(sizes) {
   return Buffer.concat([header, ...entries, ...images.map((i) => i.data)]);
 }
 
+const PUBLIC_ICONS = path.resolve('public/icons');
+fs.mkdirSync(PUBLIC_ICONS, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'icon.png'), renderIconPng(256));
 fs.writeFileSync(path.join(OUT_DIR, 'icon.ico'), buildIco([16, 32, 48, 64, 128, 256]));
-console.log('Generated build/icon.png and build/icon.ico');
+fs.writeFileSync(path.join(PUBLIC_ICONS, 'icon-192.png'), renderIconPng(192));
+fs.writeFileSync(path.join(PUBLIC_ICONS, 'icon-512.png'), renderIconPng(512));
+fs.writeFileSync(path.join(PUBLIC_ICONS, 'apple-touch-icon.png'), renderIconPng(180));
+console.log('Generated build/icon.png, build/icon.ico, and public/icons/*.png');

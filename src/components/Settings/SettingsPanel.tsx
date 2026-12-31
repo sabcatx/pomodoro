@@ -16,7 +16,7 @@ import { useStatsStore } from '../../stores/statsStore';
 import { useUiStore, toast } from '../../stores/uiStore';
 import { DURATION_LIMITS } from '../../utils/sanitize';
 import { playTone } from '../../services/sounds';
-import { bridge } from '../../services/bridge';
+import { bridge, isDesktop } from '../../services/bridge';
 import { NumberField, SectionTitle, Slider, Toggle } from '../ui/Controls';
 
 const BG_TYPES: { id: BackgroundType; label: string }[] = [
@@ -101,20 +101,22 @@ export function SettingsPanel() {
         </div>
 
         <div className="thin-scroll flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
-          {/* Native Window */}
-          <section>
-            <SectionTitle>Window</SectionTitle>
-            <Toggle
-              label="Always on Top"
-              description="Keep Pomodoro above other application windows while you work. You can close it at any time."
-              checked={settings.alwaysOnTop}
-              onChange={(v) => void setAlwaysOnTop(v)}
-              testId="settings-always-on-top"
-            />
-            <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--fg-soft)' }}>
-              Minimizing is disabled so the timer stays visible until you close the window.
-            </p>
-          </section>
+          {/* Native Window (Desktop only) */}
+          {isDesktop() && (
+            <section>
+              <SectionTitle>Window</SectionTitle>
+              <Toggle
+                label="Always on Top"
+                description="Keep Pomodoro above other application windows while you work. You can close it at any time."
+                checked={settings.alwaysOnTop}
+                onChange={(v) => void setAlwaysOnTop(v)}
+                testId="settings-always-on-top"
+              />
+              <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--fg-soft)' }}>
+                Minimizing is disabled so the timer stays visible until you close the window.
+              </p>
+            </section>
+          )}
 
           {/* Timer Durations */}
           <section>
@@ -573,15 +575,17 @@ export function SettingsPanel() {
           <section>
             <SectionTitle>Data & Storage</SectionTitle>
             <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => void bridge().app.openDataFolder()}
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border py-1.5 text-[12px] font-medium transition hover:bg-white/5"
-                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-              >
-                <FolderOpen size={13} />
-                <span>Open data folder</span>
-              </button>
+              {isDesktop() && (
+                <button
+                  type="button"
+                  onClick={() => void bridge().app.openDataFolder()}
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border py-1.5 text-[12px] font-medium transition hover:bg-white/5"
+                  style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
+                >
+                  <FolderOpen size={13} />
+                  <span>Open data folder</span>
+                </button>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <button

@@ -77,7 +77,11 @@ export function App() {
         {showTasks && <TaskList />}
       </main>
 
-      {showMusic && <MusicBar />}
+      {showMusic && (
+        <div className="safe-bottom shrink-0">
+          <MusicBar />
+        </div>
+      )}
 
       {panel === 'settings' && <SettingsPanel />}
       {panel === 'playlist' && <PlaylistPanel />}
