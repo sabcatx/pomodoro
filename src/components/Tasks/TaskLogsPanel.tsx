@@ -119,7 +119,7 @@ export function TaskLogsPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-black/40 p-3 pt-12"
+      className="modal-overlay fixed inset-0 z-40 flex flex-col bg-black/40"
       onClick={() => setPanel('none')}
     >
       <div
@@ -153,7 +153,7 @@ export function TaskLogsPanel() {
 
         {/* Filter pills + date picker */}
         <div className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-2">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {FILTERS.map((f) => {
               const active = filter === f.id;
               return (
@@ -161,7 +161,7 @@ export function TaskLogsPanel() {
                   key={f.id}
                   type="button"
                   onClick={() => setFilter(f.id)}
-                  className="flex-1 cursor-pointer rounded-full py-1 text-[11px] font-medium transition"
+                  className="flex-1 cursor-pointer whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium transition"
                   style={{
                     background: active ? 'var(--accent)' : 'var(--surface-hover)',
                     color: active ? '#fff' : 'var(--fg-muted)',

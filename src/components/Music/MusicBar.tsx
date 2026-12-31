@@ -28,9 +28,9 @@ export function MusicBar() {
 
   return (
     <footer className="glass relative z-20 mx-3 mb-3 shrink-0 rounded-2xl px-3 py-2" aria-label="Music player">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:flex-nowrap">
         {/* Track info / empty import trigger */}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[140px] flex-1">
           {current ? (
             <>
               <div className="truncate text-[12px] font-medium" style={{ color: 'var(--fg)' }} title={current.title}>
@@ -57,7 +57,7 @@ export function MusicBar() {
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
-            className={`icon-btn h-6 w-6 ${music.shuffle ? 'active' : ''}`}
+            className={`icon-btn touch-icon-btn h-7 w-7 ${music.shuffle ? 'active' : ''}`}
             aria-pressed={music.shuffle}
             aria-label="Shuffle"
             title="Shuffle"
@@ -68,7 +68,7 @@ export function MusicBar() {
 
           <button
             type="button"
-            className="icon-btn h-6 w-6"
+            className="icon-btn touch-icon-btn h-7 w-7"
             aria-label="Previous track"
             title="Previous"
             disabled={!tracks.length}
@@ -79,7 +79,7 @@ export function MusicBar() {
 
           <button
             type="button"
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white transition active:scale-95 disabled:opacity-40"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white transition active:scale-95 disabled:opacity-40"
             style={{ background: 'var(--accent)' }}
             aria-label={playing ? 'Pause music' : 'Play music'}
             title={playing ? 'Pause' : 'Play'}
@@ -91,7 +91,7 @@ export function MusicBar() {
 
           <button
             type="button"
-            className="icon-btn h-6 w-6"
+            className="icon-btn touch-icon-btn h-7 w-7"
             aria-label="Next track"
             title="Next"
             disabled={!tracks.length}
@@ -102,7 +102,7 @@ export function MusicBar() {
 
           <button
             type="button"
-            className={`icon-btn h-6 w-6 ${music.repeat !== 'off' ? 'active' : ''}`}
+            className={`icon-btn touch-icon-btn h-7 w-7 ${music.repeat !== 'off' ? 'active' : ''}`}
             aria-label={`Repeat: ${music.repeat}`}
             title={`Repeat: ${music.repeat}`}
             onClick={cycleRepeat}
@@ -112,7 +112,7 @@ export function MusicBar() {
 
           <button
             type="button"
-            className={`icon-btn ml-0.5 h-6 w-6 ${panel === 'playlist' ? 'active' : ''}`}
+            className={`icon-btn touch-icon-btn ml-0.5 h-7 w-7 ${panel === 'playlist' ? 'active' : ''}`}
             aria-pressed={panel === 'playlist'}
             aria-label="Playlist"
             title="Playlist"

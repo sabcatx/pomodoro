@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import {
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   closestCenter,
   useSensor,
@@ -69,7 +70,7 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
         type="button"
         {...attributes}
         {...listeners}
-        className="icon-btn h-5 w-4 shrink-0 cursor-grab opacity-40 group-hover:opacity-90 active:cursor-grabbing"
+        className="icon-btn touch-actions h-6 w-5 shrink-0 cursor-grab touch-none opacity-40 group-hover:opacity-90 active:cursor-grabbing"
         aria-label="Drag to reorder"
         title="Drag to reorder"
       >
@@ -148,12 +149,12 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
       )}
 
       {!editing && (
-        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="touch-actions flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           {!task.done && (
             <button
               type="button"
               onClick={() => setActive(task.id)}
-              className={`icon-btn h-6 w-6 ${isActive ? 'active !opacity-100' : ''}`}
+              className={`icon-btn touch-icon-btn h-6 w-6 ${isActive ? 'active !opacity-100' : ''}`}
               aria-pressed={isActive}
               aria-label={isActive ? 'Unlink task from timer' : 'Focus on this task'}
               title={isActive ? 'Unlink from timer' : 'Focus on this task'}
@@ -167,7 +168,7 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
               setDraft(task.title);
               setEditing(true);
             }}
-            className="icon-btn h-6 w-6"
+            className="icon-btn touch-icon-btn h-6 w-6"
             aria-label="Edit task"
             title="Edit task"
           >
@@ -176,7 +177,7 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
           <button
             type="button"
             onClick={() => remove(task.id)}
-            className="icon-btn h-6 w-6 hover:!text-[var(--danger)]"
+            className="icon-btn touch-icon-btn h-6 w-6 hover:!text-[var(--danger)]"
             aria-label="Delete task"
             title="Delete task"
             data-testid="task-delete"
@@ -205,7 +206,8 @@ export function TaskList() {
   const [input, setInput] = useState('');
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
@@ -224,7 +226,7 @@ export function TaskList() {
 
   return (
     <section
-      className="glass mx-3 mb-2 flex min-h-0 flex-1 flex-col rounded-2xl p-3"
+      className="glass mx-3 mb-2 flex min-h-[120px] flex-1 flex-col rounded-2xl p-3"
       aria-label="Tasks"
     >
       <div className="mb-2 flex items-center justify-between gap-2">

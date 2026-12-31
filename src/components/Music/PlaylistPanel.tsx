@@ -1,6 +1,7 @@
 import {
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   closestCenter,
   useSensor,
@@ -39,7 +40,7 @@ function SortableTrackRow({ track, active, playing }: { track: Track; active: bo
         type="button"
         {...attributes}
         {...listeners}
-        className="icon-btn h-5 w-4 shrink-0 cursor-grab opacity-40 group-hover:opacity-90"
+        className="icon-btn touch-actions h-6 w-5 shrink-0 cursor-grab touch-none opacity-40 group-hover:opacity-90"
         aria-label="Drag to reorder"
       >
         <GripVertical size={12} />
@@ -66,7 +67,7 @@ function SortableTrackRow({ track, active, playing }: { track: Track; active: bo
       <button
         type="button"
         onClick={() => void remove(track.id)}
-        className="icon-btn h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100 hover:!text-[var(--danger)]"
+        className="icon-btn touch-actions touch-icon-btn h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100 hover:!text-[var(--danger)]"
         aria-label="Remove track"
       >
         <Trash2 size={12} />
@@ -86,7 +87,8 @@ export function PlaylistPanel() {
   const setPanel = useUiStore((s) => s.setPanel);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
@@ -96,7 +98,7 @@ export function PlaylistPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col justify-end bg-black/35 p-3 pt-12"
+      className="modal-overlay fixed inset-0 z-40 flex flex-col justify-end bg-black/35"
       onClick={() => setPanel('none')}
     >
       <div

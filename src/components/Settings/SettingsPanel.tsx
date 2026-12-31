@@ -72,7 +72,7 @@ export function SettingsPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-black/40 p-3 pt-11"
+      className="modal-overlay fixed inset-0 z-40 flex flex-col bg-black/40"
       onClick={() => setPanel('none')}
     >
       <div

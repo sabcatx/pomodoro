@@ -63,12 +63,17 @@ export function TimerDisplay() {
         })}
       </div>
 
-      {/* Countdown ring */}
-      <div className="relative flex items-center justify-center" style={{ width: RING_SIZE, height: RING_SIZE }}>
+      {/* Countdown ring — scales smoothly across phones, tablets, landscape & desktop */}
+      <div
+        className="relative flex items-center justify-center"
+        style={{
+          width: 'clamp(164px, 31dvh, 228px)',
+          height: 'clamp(164px, 31dvh, 228px)',
+        }}
+      >
         <svg
-          width={RING_SIZE}
-          height={RING_SIZE}
-          className="-rotate-90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.28)]"
+          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+          className="h-full w-full -rotate-90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.28)]"
           aria-hidden="true"
         >
           <circle
@@ -102,8 +107,8 @@ export function TimerDisplay() {
             {paused ? `${SESSION_LABELS[timer.mode]} · Paused` : SESSION_LABELS[timer.mode]}
           </span>
           <span
-            className="tabular text-[52px] font-light leading-none tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]"
-            style={{ color: 'var(--fg)' }}
+            className="tabular font-light leading-none tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]"
+            style={{ color: 'var(--fg)', fontSize: 'clamp(34px, 7.2dvh, 52px)' }}
             data-testid="timer-clock"
           >
             {formatClock(remaining)}

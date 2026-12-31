@@ -1,0 +1,16 @@
+{
+  "appId": "com.pomodoro.desktop",
+  "appName": "Pomodoro",
+  "webDir": "dist",
+  "backgroundColor": "#1a1420",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1a1420"
+  },
+  "android": {
+    "backgroundColor": "#1a1420"
+  }
+}

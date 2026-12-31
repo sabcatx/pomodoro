@@ -41,6 +41,7 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #120e16;
   color: var(--fg);
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -51,6 +52,47 @@ body,
 
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.modal-overlay {
+  padding-top: max(2.75rem, calc(env(safe-area-inset-top) + 0.75rem));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.thin-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* On touch devices there is no hover — keep row actions visible and sliders/inputs thumb-friendly. */
+@media (hover: none), (pointer: coarse) {
+  .touch-actions {
+    opacity: 0.9 !important;
+  }
+
+  .touch-icon-btn {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  input[type='range'].pomo-range {
+    height: 6px;
+  }
+
+  input[type='range'].pomo-range::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Prevent iOS Safari from auto-zooming when focusing text inputs */
+  input[type='text'],
+  input[type='number'],
+  input[type='date'],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 input,
