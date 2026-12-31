@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Clock, Pause, Target, X } from 'lucide-react';
+import { Calendar, Clock, Pause, Target, X } from 'lucide-react';
 import type { TaskStatus } from '../../types/models';
 import { useTasksStore } from '../../stores/tasksStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -47,6 +47,7 @@ export function TaskLogsPanel() {
   const setPanel = useUiStore((s) => s.setPanel);
 
   const [filter, setFilter] = useState<Filter>('all');
+  const [dateFilter, setDateFilter] = useState<string>('');
 
   const grouped = useMemo(() => {
     const byId = new Map<string, LogViewItem>();
@@ -99,7 +100,9 @@ export function TaskLogsPanel() {
       });
     }
 
-    const all = [...byId.values()].filter((item) => filter === 'all' || item.status === filter);
+    const all = [...byId.values()].filter(
+      (item) => (filter === 'all' || item.status === filter) && (!dateFilter || item.createdDay === dateFilter),
+    );
     all.sort((a, b) => b.createdAt - a.createdAt);
 
     const groups = new Map<string, LogViewItem[]>();
@@ -110,7 +113,7 @@ export function TaskLogsPanel() {
     }
 
     return [...groups.entries()].sort(([a], [b]) => (a < b ? 1 : -1));
-  }, [items, activeId, incomplete, logs, filter]);
+  }, [items, activeId, incomplete, logs, filter, dateFilter]);
 
   const totalCount = grouped.reduce((sum, [, list]) => sum + list.length, 0);
 
@@ -148,31 +151,63 @@ export function TaskLogsPanel() {
           </button>
         </div>
 
-        {/* Filter pills */}
-        <div className="flex shrink-0 gap-1 px-4 pt-3 pb-2">
-          {FILTERS.map((f) => {
-            const active = filter === f.id;
-            return (
+        {/* Filter pills + date picker */}
+        <div className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-2">
+          <div className="flex gap-1">
+            {FILTERS.map((f) => {
+              const active = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className="flex-1 cursor-pointer rounded-full py-1 text-[11px] font-medium transition"
+                  style={{
+                    background: active ? 'var(--accent)' : 'var(--surface-hover)',
+                    color: active ? '#fff' : 'var(--fg-muted)',
+                  }}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <label
+              className="flex flex-1 items-center gap-2 rounded-lg border px-2.5 py-1 text-[11px]"
+              style={{ borderColor: 'var(--border)', background: 'rgba(0,0,0,0.12)', color: 'var(--fg-muted)' }}
+            >
+              <Calendar size={12} className="shrink-0" />
+              <input
+                type="date"
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                aria-label="Filter logs by date"
+                data-testid="logs-date-filter"
+                className="min-w-0 flex-1 bg-transparent text-[11px] outline-none"
+                style={{ color: 'var(--fg)' }}
+              />
+            </label>
+            {dateFilter && (
               <button
-                key={f.id}
                 type="button"
-                onClick={() => setFilter(f.id)}
-                className="flex-1 cursor-pointer rounded-full py-1 text-[11px] font-medium transition"
-                style={{
-                  background: active ? 'var(--accent)' : 'var(--surface-hover)',
-                  color: active ? '#fff' : 'var(--fg-muted)',
-                }}
+                onClick={() => setDateFilter('')}
+                className="cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] transition hover:bg-white/10"
+                style={{ borderColor: 'var(--border)', color: 'var(--fg-muted)' }}
               >
-                {f.label}
+                All dates
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
 
         <div className="thin-scroll min-h-[160px] flex-1 overflow-y-auto px-4 pb-4">
           {grouped.length === 0 ? (
             <p className="py-10 text-center text-[12px]" style={{ color: 'var(--fg-soft)' }}>
-              No tasks match this filter yet.
+              {dateFilter
+                ? `No tasks logged for ${formatDateKey(dateFilter)}.`
+                : 'No tasks match this filter yet.'}
             </p>
           ) : (
             <div className="flex flex-col gap-4 pt-1">
