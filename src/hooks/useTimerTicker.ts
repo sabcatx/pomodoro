@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTimerStore } from '../stores/timerStore';
 import { useStatsStore } from '../stores/statsStore';
+import { useTasksStore } from '../stores/tasksStore';
 import { getProgress, getRemaining } from '../services/timerEngine';
 import { bridge } from '../services/bridge';
 import { formatClock } from '../utils/format';
@@ -21,8 +22,11 @@ export function useTimerTicker(): void {
     const onVisible = () => tick();
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
-    // Day roll-over for the "today" statistics.
-    const dayId = window.setInterval(() => useStatsStore.getState().rollDay(), 60_000);
+    // Day roll-over for "today" statistics and daily task logs.
+    const dayId = window.setInterval(() => {
+      useStatsStore.getState().rollDay();
+      useTasksStore.getState().rollDay();
+    }, 60_000);
     return () => {
       window.clearInterval(id);
       window.clearInterval(dayId);

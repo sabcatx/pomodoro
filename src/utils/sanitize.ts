@@ -6,7 +6,7 @@ import {
   type Settings,
   type SoundTone,
 } from '../types/settings';
-import type { PlayerDoc, Stats, Task, TasksDoc, TimerState } from '../types/models';
+import type { PlayerDoc, Stats, Task, TaskLogEntry, TasksDoc, TimerState } from '../types/models';
 import { todayKey } from './format';
 
 /**
@@ -140,29 +140,77 @@ export function sanitizeStats(raw: unknown): Stats {
 
 export const MAX_TASK_LENGTH = 300;
 
+function sanitizeTaskItem(r: unknown, seen: Set<string>): Task | null {
+  if (!isObj(r) || typeof r.id !== 'string' || seen.has(r.id)) return null;
+  const title = str(r.title, '', MAX_TASK_LENGTH).trim();
+  if (!title) return null;
+  seen.add(r.id);
+  const done = bool(r.done, false);
+  return {
+    id: r.id,
+    title,
+    done,
+    pomodoros: int(r.pomodoros, 0, 0, 10000),
+    focusMs: num(r.focusMs, 0, 0, 1e12),
+    pauseCount: int(r.pauseCount, 0, 0, 100000),
+    createdAt: num(r.createdAt, Date.now(), 0, 8.64e15),
+    completedAt: done && typeof r.completedAt === 'number' ? r.completedAt : null,
+  };
+}
+
+function sanitizeLogEntry(r: unknown, seen: Set<string>): TaskLogEntry | null {
+  const base = sanitizeTaskItem(r, seen);
+  if (!base || !isObj(r)) return null;
+  const createdDay =
+    typeof r.createdDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.createdDay)
+      ? r.createdDay
+      : todayKey(new Date(base.createdAt));
+  const archivedDay =
+    typeof r.archivedDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.archivedDay)
+      ? r.archivedDay
+      : createdDay;
+  return {
+    ...base,
+    createdDay,
+    archivedDay,
+    status: oneOf(r.status, ['completed', 'incomplete'] as const, base.done ? 'completed' : 'incomplete'),
+  };
+}
+
 export function sanitizeTasks(raw: unknown): TasksDoc {
   const doc = isObj(raw) ? raw : {};
+  const today = todayKey();
+  const day = typeof doc.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(doc.day) ? doc.day : today;
+
+  const itemSeen = new Set<string>();
   const items: Task[] = [];
-  const seen = new Set<string>();
   if (Array.isArray(doc.items)) {
     for (const r of doc.items) {
-      if (!isObj(r) || typeof r.id !== 'string' || seen.has(r.id)) continue;
-      const title = str(r.title, '', MAX_TASK_LENGTH).trim();
-      if (!title) continue;
-      seen.add(r.id);
-      const done = bool(r.done, false);
-      items.push({
-        id: r.id,
-        title,
-        done,
-        pomodoros: int(r.pomodoros, 0, 0, 10000),
-        createdAt: num(r.createdAt, Date.now(), 0, 8.64e15),
-        completedAt: done && typeof r.completedAt === 'number' ? r.completedAt : null,
-      });
+      const task = sanitizeTaskItem(r, itemSeen);
+      if (task) items.push(task);
     }
   }
-  const activeId = typeof doc.activeId === 'string' && seen.has(doc.activeId) ? doc.activeId : null;
-  return { items, activeId };
+
+  const incompleteSeen = new Set<string>();
+  const incomplete: Task[] = [];
+  if (Array.isArray(doc.incomplete)) {
+    for (const r of doc.incomplete) {
+      const task = sanitizeTaskItem(r, incompleteSeen);
+      if (task && !itemSeen.has(task.id)) incomplete.push({ ...task, done: false, completedAt: null });
+    }
+  }
+
+  const logSeen = new Set<string>();
+  const logs: TaskLogEntry[] = [];
+  if (Array.isArray(doc.logs)) {
+    for (const r of doc.logs) {
+      const entry = sanitizeLogEntry(r, logSeen);
+      if (entry) logs.push(entry);
+    }
+  }
+
+  const activeId = typeof doc.activeId === 'string' && itemSeen.has(doc.activeId) ? doc.activeId : null;
+  return { day, items, activeId, incomplete, logs };
 }
 
 export function sanitizePlayer(raw: unknown): PlayerDoc {

@@ -8,7 +8,7 @@ export interface Toast {
   kind: ToastKind;
 }
 
-export type Panel = 'none' | 'settings' | 'playlist';
+export type Panel = 'none' | 'settings' | 'playlist' | 'incomplete' | 'logs';
 
 interface UiState {
   toasts: Toast[];

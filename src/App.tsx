@@ -9,6 +9,8 @@ import { BackgroundLayer } from './components/Background/BackgroundLayer';
 import { TitleBar } from './components/TitleBar/TitleBar';
 import { TimerDisplay } from './components/Timer/TimerDisplay';
 import { TaskList } from './components/Tasks/TaskList';
+import { IncompletePanel } from './components/Tasks/IncompletePanel';
+import { TaskLogsPanel } from './components/Tasks/TaskLogsPanel';
 import { MusicBar } from './components/Music/MusicBar';
 import { PlaylistPanel } from './components/Music/PlaylistPanel';
 import { SettingsPanel } from './components/Settings/SettingsPanel';
@@ -79,6 +81,8 @@ export function App() {
 
       {panel === 'settings' && <SettingsPanel />}
       {panel === 'playlist' && <PlaylistPanel />}
+      {panel === 'incomplete' && <IncompletePanel />}
+      {panel === 'logs' && <TaskLogsPanel />}
       <Toasts />
     </div>
   );

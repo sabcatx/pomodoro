@@ -15,7 +15,19 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, ChevronDown, ChevronRight, GripVertical, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  GripVertical,
+  History,
+  Pencil,
+  Plus,
+  Target,
+  Trash2,
+  X,
+} from 'lucide-react';
 import type { Task } from '../../types/models';
 import { useTasksStore } from '../../stores/tasksStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -46,7 +58,10 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
   return (
     <li
       ref={setNodeRef}
-      style={style}
+      style={{
+        ...style,
+        background: isActive ? 'var(--surface-hover)' : undefined,
+      }}
       data-testid="task-item"
       className="group flex items-center gap-1.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/8"
     >
@@ -176,6 +191,7 @@ function SortableTaskRow({ task, isActive }: { task: Task; isActive: boolean }) 
 
 export function TaskList() {
   const items = useTasksStore((s) => s.items);
+  const incomplete = useTasksStore((s) => s.incomplete);
   const activeId = useTasksStore((s) => s.activeId);
   const add = useTasksStore((s) => s.add);
   const move = useTasksStore((s) => s.move);
@@ -183,6 +199,8 @@ export function TaskList() {
 
   const collapsed = useUiStore((s) => s.tasksCollapsed);
   const setCollapsed = useUiStore((s) => s.setTasksCollapsed);
+  const panel = useUiStore((s) => s.panel);
+  const togglePanel = useUiStore((s) => s.togglePanel);
 
   const [input, setInput] = useState('');
 
@@ -213,27 +231,68 @@ export function TaskList() {
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
-          className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em]"
+          className="flex min-w-0 cursor-pointer items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em]"
           style={{ color: 'var(--fg-muted)' }}
           aria-expanded={!collapsed}
         >
-          {collapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+          {collapsed ? <ChevronRight size={13} className="shrink-0" /> : <ChevronDown size={13} className="shrink-0" />}
           <span>Tasks</span>
-          <span className="tabular ml-1 font-normal" style={{ color: 'var(--fg-soft)' }} data-testid="task-counts">
+          <span
+            className="tabular ml-1 truncate font-normal"
+            style={{ color: 'var(--fg-soft)' }}
+            data-testid="task-counts"
+          >
             {remainingCount} left · {doneCount} done
           </span>
         </button>
 
-        {doneCount > 0 && !collapsed && (
+        {/* Side-by-side Incomplete & All Task Logs buttons */}
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={clearCompleted}
-            className="cursor-pointer text-[11px] transition hover:underline"
-            style={{ color: 'var(--fg-soft)' }}
+            onClick={() => togglePanel('incomplete')}
+            aria-pressed={panel === 'incomplete'}
+            data-testid="incomplete-button"
+            title="View incomplete tasks from previous days"
+            className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition hover:bg-white/10"
+            style={{
+              borderColor: panel === 'incomplete' ? 'var(--accent)' : 'var(--border)',
+              background: panel === 'incomplete' ? 'var(--accent)' : 'transparent',
+              color: panel === 'incomplete' ? '#fff' : 'var(--fg-muted)',
+            }}
           >
-            Clear done
+            <Clock size={10} />
+            <span>Incomplete</span>
+            {incomplete.length > 0 && (
+              <span
+                className="tabular rounded-full px-1 text-[9px] font-semibold"
+                style={{
+                  background: panel === 'incomplete' ? 'rgba(255,255,255,0.22)' : 'var(--surface-hover)',
+                  color: panel === 'incomplete' ? '#fff' : 'var(--fg)',
+                }}
+              >
+                {incomplete.length}
+              </span>
+            )}
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={() => togglePanel('logs')}
+            aria-pressed={panel === 'logs'}
+            data-testid="logs-button"
+            title="View all task logs"
+            className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition hover:bg-white/10"
+            style={{
+              borderColor: panel === 'logs' ? 'var(--accent)' : 'var(--border)',
+              background: panel === 'logs' ? 'var(--accent)' : 'transparent',
+              color: panel === 'logs' ? '#fff' : 'var(--fg-muted)',
+            }}
+          >
+            <History size={10} />
+            <span>Logs</span>
+          </button>
+        </div>
       </div>
 
       {!collapsed && (
@@ -278,6 +337,19 @@ export function TaskList() {
               </DndContext>
             )}
           </div>
+
+          {doneCount > 0 && (
+            <div className="mt-1.5 flex justify-end border-t pt-1.5" style={{ borderColor: 'var(--border)' }}>
+              <button
+                type="button"
+                onClick={clearCompleted}
+                className="cursor-pointer text-[10px] transition hover:underline"
+                style={{ color: 'var(--fg-soft)' }}
+              >
+                Archive completed ({doneCount})
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>

@@ -15,7 +15,10 @@ export type BootState = 'loading' | 'ready' | 'error';
 
 /** Persist the final state of everything. Used on shutdown. */
 async function persistForShutdown(): Promise<void> {
+  useTimerStore.getState().flushFocusTime();
   const { timer } = useTimerStore.getState();
+  const t = useTasksStore.getState();
+  save('tasks', { day: t.day, items: t.items, activeId: t.activeId, incomplete: t.incomplete, logs: t.logs }, 0);
   save('timer', freezeForShutdown(timer, Date.now()), 0);
   save('player', useMusicStore.getState().snapshot(), 0);
   save('settings', getSettings(), 0);
@@ -69,7 +72,15 @@ export function useBootstrap(): { state: BootState; error: string | null } {
           if (s.timer !== p.timer) save('timer', s.timer, 150);
         }),
         useTasksStore.subscribe((s, p) => {
-          if (s.items !== p.items || s.activeId !== p.activeId) save('tasks', { items: s.items, activeId: s.activeId });
+          if (
+            s.day !== p.day ||
+            s.items !== p.items ||
+            s.activeId !== p.activeId ||
+            s.incomplete !== p.incomplete ||
+            s.logs !== p.logs
+          ) {
+            save('tasks', { day: s.day, items: s.items, activeId: s.activeId, incomplete: s.incomplete, logs: s.logs });
+          }
         }),
         useStatsStore.subscribe((s, p) => {
           if (s.stats !== p.stats) save('stats', s.stats);
